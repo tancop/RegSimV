@@ -141,7 +141,7 @@ export const RegsSerializer = {
             break;
           case "2":
             operation = {
-              direct: uops,
+              indirect: uops,
             };
             break;
           default:
