@@ -9,7 +9,7 @@
   import { onMount } from "svelte";
   import { range } from "#lib/range.ts";
   import CodeInput from "#lib/CodeInput.svelte";
-  import { validateSavedProgram, type SavedProgram } from "#lib/storage/savedProgram.ts";
+  import { validateSavedProgram, type SavedProgram } from "#lib/import/savedProgram.ts";
 
   const OPCODES = createOpcodeTable(BUILTIN_OPCODES);
 
@@ -17,21 +17,25 @@
 
   const CURRENT_PROGRAM_KEY = "currentProgram";
 
-  onMount(() => {
+  let loadedSource,
+    loadedMemory,
+    loadedStart = undefined;
+
+  if ("localStorage" in globalThis) {
     const saved = JSON.parse(localStorage.getItem(CURRENT_PROGRAM_KEY) ?? "{}");
     if (validateSavedProgram(saved)) {
-      source = saved.source;
-      memory = new SvelteMap<number, number>(saved.memory);
-      dataMemoryStart = saved.dataMemoryStart;
+      loadedSource = saved.source;
+      loadedMemory = new SvelteMap<number, number>(saved.memory);
+      loadedStart = saved.dataMemoryStart;
     }
-  });
+  }
 
   let running = $state(false);
   let sim = $state(new Simulator());
-  let source = $state(DEMO);
+  let source = $state(loadedSource ?? DEMO);
   let runtimeError = $state("");
-  let memory = $state(new SvelteMap<number, number>([[0, 0]]));
-  let dataMemoryStart = $state(1024);
+  let memory = $state(loadedMemory ?? new SvelteMap<number, number>([[0, 0]]));
+  let dataMemoryStart = $state(loadedStart ?? 1024);
   let tick = $state(0);
 
   let [program, assembleErrors] = $derived.by(() => {
@@ -210,6 +214,7 @@
 
 <main class="mx-auto grid main-grid p-5 size-full overflow-y-auto">
   <CodeInput
+    initialCode={source}
     bind:source
     errorLines={assembleErrors?.map((e) => e.lineNum) ?? []}
     lineCount={dataMemoryStart}

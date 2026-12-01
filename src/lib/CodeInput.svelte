@@ -1,16 +1,17 @@
 <script lang="ts">
-  import { EditorState, StateEffect, StateField, type RangeSet } from "@codemirror/state";
+  import { EditorState, StateEffect, StateField, Text, type RangeSet } from "@codemirror/state";
   import { Decoration, EditorView, keymap, lineNumbers } from "@codemirror/view";
   import { defaultKeymap } from "@codemirror/commands";
   import { untrack } from "svelte";
 
   interface Props {
+    initialCode: string[];
     source: string[];
     errorLines: number[];
     lineCount: number;
   }
 
-  let { source = $bindable(), errorLines, lineCount }: Props = $props();
+  let { source = $bindable(), initialCode, errorLines, lineCount }: Props = $props();
 
   let node = $state<HTMLDivElement>();
   let view = $state<EditorView>();
@@ -37,7 +38,7 @@
 
   $effect(() => {
     const editorState = EditorState.create({
-      doc: `load [1024]\nadd 5\nadd 7\nstore [1024]\nhalt`,
+      doc: Text.of(untrack(() => initialCode)),
       extensions: [
         keymap.of(defaultKeymap),
         EditorView.updateListener.of((update) => {
