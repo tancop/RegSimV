@@ -2,7 +2,7 @@ import testFile from "#lib/data/milionplus.regs?raw";
 import crlfTestFile from "#lib/data/milionplus-crlf.regs?raw";
 import customTestFile from "#lib/data/customtest.regs?raw";
 import { describe, expect, it } from "vitest";
-import { RegsSerializer } from "./regs";
+import { importRegs } from "./regs";
 import type { OpcodeDefinition } from "#lib/opcodes.ts";
 
 const testCode = [
@@ -24,7 +24,7 @@ const testCode = [
 
 describe("RegSim import", () => {
   it("loads milionplus.regs properly", () => {
-    const result = RegsSerializer.import(testFile);
+    const result = importRegs(testFile);
 
     expect(result.dataMemoryStart).toBe(1024);
     expect(result.memory).toEqual([
@@ -38,7 +38,7 @@ describe("RegSim import", () => {
   });
 
   it("accepts file with CRLF line endings", () => {
-    const result = RegsSerializer.import(crlfTestFile);
+    const result = importRegs(crlfTestFile);
 
     expect(result.dataMemoryStart).toBe(1024);
     expect(result.memory).toEqual([
@@ -52,7 +52,7 @@ describe("RegSim import", () => {
   });
 
   it("loads custom instructions with correct definition", () => {
-    const result = RegsSerializer.import(customTestFile);
+    const result = importRegs(customTestFile);
 
     expect(result.dataMemoryStart).toBe(1024);
     expect(result.customInstructions).toEqual([
@@ -83,23 +83,5 @@ describe("RegSim import", () => {
         },
       },
     ] satisfies OpcodeDefinition[]);
-  });
-});
-
-describe("RegSim export", () => {
-  it("stores milionplus.regs identical to original", () => {
-    const result = RegsSerializer.export({
-      source: testCode,
-      memory: [
-        [1024, 0],
-        [1025, 0],
-        [1026, 0],
-        [1027, 0],
-      ],
-      dataMemoryStart: 1024,
-      customInstructions: [],
-    });
-
-    expect(result).toEqual(testFile);
   });
 });
