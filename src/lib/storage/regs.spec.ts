@@ -1,7 +1,9 @@
 import testFile from "#lib/data/milionplus.regs?raw";
 import crlfTestFile from "#lib/data/milionplus-crlf.regs?raw";
+import customTestFile from "#lib/data/customtest.regs?raw";
 import { describe, expect, it } from "vitest";
 import { RegsSerializer } from "./regs";
+import type { OpcodeDefinition } from "#lib/opcodes.ts";
 
 const testCode = [
   "load [1026]",
@@ -47,6 +49,18 @@ describe("RegSim import", () => {
     ]);
     expect(result.source).toEqual(testCode);
     expect(result.customInstructions.length).toBe(0);
+  });
+
+  it("loads custom instructions with correct definition", () => {
+    const result = RegsSerializer.import(customTestFile);
+
+    expect(result.dataMemoryStart).toBe(1024);
+    expect(result.customInstructions[0]).toEqual({
+      name: "EUP",
+      uops: {
+        direct: ["irToMbr", "mbrToMar", "readMem", "mbrToAcc", "mMul", "mSub"],
+      },
+    } satisfies OpcodeDefinition);
   });
 });
 

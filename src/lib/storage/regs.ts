@@ -36,14 +36,37 @@ function* every<T>(count: number, arr: T[]): Generator<T[], void, void> {
   }
 }
 
+// Index of the first line after memory end, always "YYYYYYYYYY"
+const ENDING_LINE_IDX = 3 * 2048 + 1;
+
 export const RegsSerializer = {
   import: function (saved: string): SavedProgram {
-    // remove final "YYYYYYYYYY"
-    const [first, ...lines] = saved.trimEnd().split("\n").slice(0, -1);
-    const dataMemoryStart = parseInt(first);
+    const lines = saved
+      .trimEnd()
+      .split("\n")
+      .map((s) => s.trim());
+    const dataMemoryStart = parseInt(lines[0]);
+
+    // Lines containing memory values
+    const memLines = lines.slice(1, ENDING_LINE_IDX);
+    // Lines containing custom instructions
+    const customLines = lines.slice(ENDING_LINE_IDX);
 
     if (dataMemoryStart > MEMORY_SIZE) {
       throw new RangeError(`Data memory cannot start at ${dataMemoryStart}`);
+    }
+
+    console.log(customLines);
+
+    if (customLines.length > 1) {
+      // List of indexes where each instruction definition starts
+      const instructionStarts = customLines
+        .reduce((arr, v, idx) => (v === "XXXXXXXXXX" ? (arr.push(idx + 1), arr) : arr), [1])
+        .slice(0, -1);
+
+      for (const idx of instructionStarts) {
+        console.log(customLines[idx]);
+      }
     }
 
     let source = [] as string[];
@@ -55,7 +78,7 @@ export const RegsSerializer = {
     let idx = 0;
     let emptyLines = 0;
 
-    for (const [a, b, c] of every(3, lines)) {
+    for (const [a, b, c] of every(3, memLines)) {
       const code = parseInt(a);
       const isInit = parseBool(b);
       const _isBreakpoint = parseBool(c);
