@@ -1,7 +1,13 @@
 import { assemble } from "#lib/assemble.ts";
-import { decodeInstruction, printInstruction } from "#lib/encoding.ts";
-import { BUILTIN_OPCODES, createOpcodeTable } from "#lib/opcodes.ts";
+import { AddressMode, decodeInstruction, printInstruction } from "#lib/encoding.ts";
+import {
+  BUILTIN_OPCODES,
+  createOpcodeTable,
+  type OpcodeDefinition,
+  type Operation,
+} from "#lib/opcodes.ts";
 import { MEMORY_SIZE } from "#lib/simulator.ts";
+import type { UOp } from "#lib/uops.ts";
 import type { SavedProgram } from "./savedProgram";
 import type { Serializer } from "./serializer";
 
@@ -39,6 +45,47 @@ function* every<T>(count: number, arr: T[]): Generator<T[], void, void> {
 // Index of the first line after memory end, always "YYYYYYYYYY"
 const ENDING_LINE_IDX = 3 * 2048 + 1;
 
+const INDEX_TO_UOP = [
+  "accToMbr",
+  "mbrToAcc",
+  "pcToMar",
+  "mSub",
+  "testNotAcc",
+  "mbrToIr",
+  "halt",
+  "readMem",
+  "writeMem",
+  "mAdd",
+  "incrementPc",
+  "testAcc",
+  "notAcc",
+  "rshiftAcc",
+  "decode",
+  "mbrToMar",
+  "irToMbr",
+  "mMul",
+  "mDiv",
+  "lshiftAcc",
+  "mAnd",
+  "mOr",
+  "mXor",
+  "cmp",
+  "mbrToPc",
+  "incrementAcc",
+  "decrementAcc",
+  "nop",
+  "testEf",
+  "testNotEf",
+  "lshiftAccOf",
+  "rshiftAccOf",
+  "srToAcc",
+  "clearSr",
+  "setZf",
+  "setNf",
+  "setOf",
+  "setEf",
+] as UOp[];
+
 export const RegsSerializer = {
   import: function (saved: string): SavedProgram {
     const lines = saved
@@ -56,7 +103,8 @@ export const RegsSerializer = {
       throw new RangeError(`Data memory cannot start at ${dataMemoryStart}`);
     }
 
-    console.log(customLines);
+    let customInstructions = [] as OpcodeDefinition[];
+    let originalOpcodes = new Map<number, number>();
 
     if (customLines.length > 1) {
       // List of indexes where each instruction definition starts
@@ -65,15 +113,58 @@ export const RegsSerializer = {
         .slice(0, -1);
 
       for (const idx of instructionStarts) {
-        console.log(customLines[idx]);
+        const name = customLines[idx];
+        const opcode = parseInt(customLines[idx + 2]);
+        const takesArgument = customLines[idx + 3] === "1";
+
+        let uops = [] as UOp[];
+        let i = idx + 5;
+
+        while (customLines[i] !== "XXXXXXXXXX") {
+          // Original index is 1 based
+          uops.push(INDEX_TO_UOP[parseInt(customLines[i]) - 1]);
+          i++;
+        }
+
+        let operation: Operation;
+        switch (customLines[idx + 4]) {
+          case "0":
+            operation = {
+              immediate: uops,
+              isZeroArgument: !takesArgument,
+            };
+            break;
+          case "1":
+            operation = {
+              direct: uops,
+            };
+            break;
+          case "2":
+            operation = {
+              direct: uops,
+            };
+            break;
+          default:
+            throw new RangeError(
+              `Address mode out of range: ${parseInt(customLines[idx + 4])} (expected 0, 1 or 2)`,
+            );
+        }
+
+        // Add a mapping from original opcode
+        originalOpcodes.set(opcode, customInstructions.length);
+
+        customInstructions.push({
+          name,
+          uops: operation,
+        });
       }
     }
 
     let source = [] as string[];
     let memory = [] as [number, number][];
 
-    // TODO support loading instructions from file
-    const opcodes = createOpcodeTable(BUILTIN_OPCODES);
+    const builtinLength = BUILTIN_OPCODES.length;
+    const opcodes = createOpcodeTable([...BUILTIN_OPCODES, ...customInstructions]);
 
     let idx = 0;
     let emptyLines = 0;
@@ -91,6 +182,11 @@ export const RegsSerializer = {
           }
 
           const ins = decodeInstruction(code);
+
+          if (originalOpcodes.has(ins.opcode)) {
+            ins.opcode = originalOpcodes.get(ins.opcode)! + builtinLength;
+          }
+
           source.push(printInstruction(ins, opcodes, true));
         } else {
           emptyLines++;
@@ -106,7 +202,7 @@ export const RegsSerializer = {
       source,
       memory,
       dataMemoryStart,
-      customInstructions: [],
+      customInstructions,
     };
   },
 
