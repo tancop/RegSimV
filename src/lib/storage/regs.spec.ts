@@ -55,12 +55,34 @@ describe("RegSim import", () => {
     const result = RegsSerializer.import(customTestFile);
 
     expect(result.dataMemoryStart).toBe(1024);
-    expect(result.customInstructions[0]).toEqual({
-      name: "EUP",
-      uops: {
-        direct: ["irToMbr", "mbrToMar", "readMem", "mbrToAcc", "mMul", "mSub"],
+    expect(result.customInstructions).toEqual([
+      {
+        name: "EUP",
+        uops: {
+          direct: ["irToMbr", "mbrToMar", "readMem", "mbrToAcc", "mMul", "mSub"],
+        },
       },
-    } satisfies OpcodeDefinition);
+      {
+        name: "KSN",
+        uops: {
+          immediate: ["irToMbr", "mMul", "mAdd"],
+          isZeroArgument: false,
+        },
+      },
+      {
+        name: "KML",
+        uops: {
+          indirect: ["irToMbr", "mbrToMar", "readMem", "mbrToMar", "readMem", "mMul", "mAdd"],
+        },
+      },
+      {
+        name: "PTK",
+        uops: {
+          immediate: ["mMul", "mAdd"],
+          isZeroArgument: true,
+        },
+      },
+    ] satisfies OpcodeDefinition[]);
   });
 });
 
