@@ -77,7 +77,7 @@
   :global {
     @layer components {
       .cm-editor {
-        @apply pt-1 size-full;
+        @apply bg-white size-full;
       }
       .cm-content {
         @apply font-mono text-base;

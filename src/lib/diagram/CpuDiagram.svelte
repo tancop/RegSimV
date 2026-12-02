@@ -33,7 +33,7 @@
   const { registers, opcodes }: Props = $props();
 </script>
 
-<div class="flex size-full justify-between bg-white">
+<div class="flex size-full justify-between bg-white px-2">
   <div class="flex flex-col h-full justify-between py-3">
     <RegisterCard name="MBR" value={registers.mbr} />
     <RegisterCard name="MAR" value={registers.mar} />

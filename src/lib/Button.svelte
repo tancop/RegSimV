@@ -17,6 +17,6 @@
 
 <button
   bind:this={btn}
-  class="px-4 py-1 size-fit shadow-(--my-shadow) rounded-md cursor-pointer"
+  class="px-4 py-1 size-fit shadow-(--my-shadow) rounded-md cursor-pointer bg-white"
   {onclick}>{text}</button
 >

@@ -212,14 +212,14 @@
   });
 </script>
 
-<main class="mx-auto grid main-grid p-5 size-full overflow-y-auto">
+<main class="mx-auto grid main-grid p-5 size-full overflow-y-auto bg-neutral-100 gap-2">
   <CodeInput
     initialCode={source}
     bind:source
     errorLines={assembleErrors?.map((e) => e.lineNum) ?? []}
     lineCount={dataMemoryStart}
   />
-  <div class="w-full flex flex-col">
+  <div class="w-full flex flex-col gap-2">
     <CpuDiagram {registers} opcodes={OPCODES} />
     <div class="flex gap-3 items-start">
       <Button onclick={back} text="Back" shadowColor="var(--color-orange-700)" />
@@ -243,7 +243,7 @@
     <p class="text-sm">2026 Teodor Potančok</p>
     <a href="https://github.com/tancop/RegSimV" class="text-sky-500 underline">GitHub</a>
   </div>
-  <div class="w-full h-full flex min-h-0 overflow-y-scroll">
+  <div class="w-full h-full flex min-h-0 overflow-y-scroll bg-white">
     <div class="h-full min-w-15">
       {#each range(Math.ceil((MEMORY_SIZE - dataMemoryStart) / 8)) as idx}
         <p class="h-6 text-md/6 text-gray-600 font-mono text-start">
