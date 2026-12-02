@@ -222,12 +222,12 @@
   <div class="w-full flex flex-col">
     <CpuDiagram {registers} opcodes={OPCODES} />
     <div class="flex gap-3 items-start">
-      <Button onclick={back} text="Back" />
-      <Button onclick={uBack} text="Back 1" />
-      <Button onclick={uStep} text="Micro" />
-      <Button onclick={step} text="Step" />
-      <Button onclick={run} text="Run" />
-      <Button onclick={reset} text="Reset" />
+      <Button onclick={back} text="Back" shadowColor="var(--color-orange-700)" />
+      <Button onclick={uBack} text="Back 1" shadowColor="var(--color-orange-500)" />
+      <Button onclick={uStep} text="Micro" shadowColor="var(--color-blue-500)" />
+      <Button onclick={step} text="Step" shadowColor="var(--color-blue-700)" />
+      <Button onclick={run} text="Run" shadowColor="var(--color-green-500)" />
+      <Button onclick={reset} text="Reset" shadowColor="var(--color-red-500)" />
     </div>
   </div>
   <div class="flex flex-col size-full overflow-hidden">
